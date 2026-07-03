@@ -1,0 +1,8 @@
+{
+    "name": "project/inventory",
+    "description": "PHP AJAX Inventory & Order Management System",
+    "require": {
+        "vlucas/phpdotenv": "^5.5",
+        "paypal/paypal-checkout-sdk": "^1.0"
+    }
+}
