@@ -1,20 +1,22 @@
-$(document).ready(function() {
+$(document).ready(function () {
     let currentPage = 1;
     let currentSearch = '';
 
     loadProducts();
 
-    $('#search-product').on('keyup', function() {
+    $('#search-product').on('keyup', function () {
         currentSearch = $(this).val();
         currentPage = 1;
         loadProducts();
     });
 
-    $(document).on('click', '.page-link', function(e) {
+    $(document).on('click', '.page-link', function (e) {
         e.preventDefault();
         currentPage = $(this).data('page');
         loadProducts();
     });
+    ;
+
 
     function loadProducts() {
         $.ajax({
@@ -26,11 +28,11 @@ $(document).ready(function() {
                 search: currentSearch
             },
             dataType: 'json',
-            success: function(response) {
+            success: function (response) {
                 if (response.success) {
                     let html = '';
                     if (response.data.products.length > 0) {
-                        response.data.products.forEach(function(product) {
+                        response.data.products.forEach(function (product) {
                             let img = product.image ? `<img src="${BASE_URL}/uploads/${product.image}" alt="" width="50" height="50" style="object-fit:cover" class="rounded">` : '-';
                             html += `
                                 <tr>
@@ -66,7 +68,7 @@ $(document).ready(function() {
         });
     }
 
-    $('#btn-add-product').click(function() {
+    $('#btn-add-product').click(function () {
         $('#productForm')[0].reset();
         $('#product_id').val('');
         $('#image-preview').html('');
@@ -74,9 +76,9 @@ $(document).ready(function() {
         $('#productModal').modal('show');
     });
 
-    $('#productForm').submit(function(e) {
+    $('#productForm').submit(function (e) {
         e.preventDefault();
-        
+
         let formData = new FormData(this);
         formData.append('action', 'save');
         formData.append('csrf_token', CSRF_TOKEN);
@@ -91,7 +93,7 @@ $(document).ready(function() {
             processData: false,
             contentType: false,
             dataType: 'json',
-            success: function(response) {
+            success: function (response) {
                 btn.prop('disabled', false).text('Save Product');
                 if (response.success) {
                     $('#productModal').modal('hide');
@@ -101,20 +103,20 @@ $(document).ready(function() {
                     showError(response.error);
                 }
             },
-            error: function() {
+            error: function () {
                 btn.prop('disabled', false).text('Save Product');
             }
         });
     });
 
-    $(document).on('click', '.btn-edit', function() {
+    $(document).on('click', '.btn-edit', function () {
         let id = $(this).data('id');
         $.ajax({
             url: BASE_URL + '/ajax/products.php',
             type: 'GET',
             data: { action: 'get', id: id },
             dataType: 'json',
-            success: function(response) {
+            success: function (response) {
                 if (response.success) {
                     let p = response.data;
                     $('#product_id').val(p.id);
@@ -122,7 +124,7 @@ $(document).ready(function() {
                     $('#product_desc').val(p.description);
                     $('#product_price').val(p.price);
                     $('#product_stock').val(p.stock);
-                    
+
                     if (p.image) {
                         $('#image-preview').html(`<img src="${BASE_URL}/uploads/${p.image}" width="100" class="rounded mt-2">`);
                     } else {
@@ -138,7 +140,7 @@ $(document).ready(function() {
         });
     });
 
-    $(document).on('click', '.btn-delete', function() {
+    $(document).on('click', '.btn-delete', function () {
         let id = $(this).data('id');
         Swal.fire({
             title: 'Are you sure?',
@@ -159,7 +161,7 @@ $(document).ready(function() {
                         csrf_token: CSRF_TOKEN
                     },
                     dataType: 'json',
-                    success: function(response) {
+                    success: function (response) {
                         if (response.success) {
                             showSuccess(response.message);
                             loadProducts();
