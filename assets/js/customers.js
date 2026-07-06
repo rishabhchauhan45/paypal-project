@@ -1,20 +1,20 @@
-$(document).ready(function() {
+$(document).ready(function () {
     let currentPage = 1;
     let currentSearch = '';
 
     loadCustomers();
 
-    $('#search-customer').on('keyup', function() {
+    $('#search-customer').on('keyup', function () {
         currentSearch = $(this).val();
         currentPage = 1;
         loadCustomers();
     });
 
-    $(document).on('click', '.page-link', function(e) {
+    $(document).on('click', '.page-link', function (e) {
         e.preventDefault();
         currentPage = $(this).data('page');
-        loadCustomers();
-    });
+        loadCustomers()
+    })
 
     function loadCustomers() {
         $.ajax({
@@ -26,11 +26,11 @@ $(document).ready(function() {
                 search: currentSearch
             },
             dataType: 'json',
-            success: function(response) {
+            success: function (response) {
                 if (response.success) {
                     let html = '';
                     if (response.data.customers.length > 0) {
-                        response.data.customers.forEach(function(customer) {
+                        response.data.customers.forEach(function (customer) {
                             html += `
                                 <tr>
                                     <td>${customer.id}</td>
@@ -64,16 +64,16 @@ $(document).ready(function() {
         });
     }
 
-    $('#btn-add-customer').click(function() {
+    $('#btn-add-customer').click(function () {
         $('#customerForm')[0].reset();
         $('#customer_id').val('');
         $('#customerModalTitle').text('Add Customer');
         $('#customerModal').modal('show');
     });
 
-    $('#customerForm').submit(function(e) {
+    $('#customerForm').submit(function (e) {
         e.preventDefault();
-        
+
         let formData = $(this).serialize() + '&action=save&csrf_token=' + CSRF_TOKEN;
         let btn = $('#btn-save-customer');
         btn.prop('disabled', true).text('Saving...');
@@ -83,30 +83,30 @@ $(document).ready(function() {
             type: 'POST',
             data: formData,
             dataType: 'json',
-            success: function(response) {
+            success: function (response) {
                 btn.prop('disabled', false).text('Save Customer');
                 if (response.success) {
                     $('#customerModal').modal('hide');
                     showSuccess(response.message);
                     loadCustomers();
                 } else {
-                    showError(response.error);
+                    showError(response.error)
                 }
             },
-            error: function() {
+            error: function () {
                 btn.prop('disabled', false).text('Save Customer');
             }
         });
     });
 
-    $(document).on('click', '.btn-edit', function() {
+    $(document).on('click', '.btn-edit', function () {
         let id = $(this).data('id');
         $.ajax({
             url: BASE_URL + '/ajax/customers.php',
             type: 'GET',
             data: { action: 'get', id: id },
             dataType: 'json',
-            success: function(response) {
+            success: function (response) {
                 if (response.success) {
                     let c = response.data;
                     $('#customer_id').val(c.id);
@@ -124,7 +124,7 @@ $(document).ready(function() {
         });
     });
 
-    $(document).on('click', '.btn-delete', function() {
+    $(document).on('click', '.btn-delete', function () {
         let id = $(this).data('id');
         Swal.fire({
             title: 'Are you sure?',
@@ -145,7 +145,7 @@ $(document).ready(function() {
                         csrf_token: CSRF_TOKEN
                     },
                     dataType: 'json',
-                    success: function(response) {
+                    success: function (response) {
                         if (response.success) {
                             showSuccess(response.message);
                             loadCustomers();
